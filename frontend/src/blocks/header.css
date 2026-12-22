@@ -1,0 +1,122 @@
+.header {
+  padding-bottom: 41px;
+  max-width: 880px;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-top: 45px;
+  margin-bottom: 40px;
+  border-bottom: 1px solid #545454;
+}
+
+.header__link,
+.header__user {
+  margin-top: 6px;
+}
+
+.header__link,
+.header__email,
+.header__button {
+  font-family: 'Inter', sans-serif;
+  font-size: 18px;
+  line-height: 22px;
+}
+
+.header__link {
+  color: #fff;
+  text-decoration: none;
+}
+
+.header__user {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.header__email {
+  margin: 0;
+  font-weight: 500;
+  color: #fff;
+}
+
+.header__button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #a9a9a9;
+  cursor: pointer;
+}
+
+.header__link:hover,
+.header__button:hover {
+  opacity: 0.6;
+}
+
+.header__menu-button,
+.header__menu {
+  display: none;
+}
+
+@media screen and (max-width: 880px) {
+  .header {
+    box-sizing: border-box;
+    padding: 0 30px 32px;
+    max-width: 320px;
+    width: 100%;
+    margin-top: 28px;
+    margin-bottom: 36px;
+  }
+
+  .header__logo {
+    width: 126px;
+    height: 24px;
+  }
+
+  .header__link {
+    font-size: 14px;
+    line-height: 17px;
+  }
+
+  .header__user {
+    display: none;
+  }
+
+  .header__menu-button {
+    display: block;
+    width: 24px;
+    height: 21px;
+    /* transform en lugar de margin: desplaza el ícono sin aumentar la altura del encabezado */
+    transform: translateY(4px);
+    padding: 0;
+    border: none;
+    background: url('../images/menu-icon.svg') center / 24px 21px no-repeat;
+    cursor: pointer;
+  }
+
+  .header__menu-button:hover {
+    opacity: 0.6;
+  }
+
+  .header__menu-button_opened {
+    background-image: url('../images/close-icon-mobile.svg');
+    background-size: 21px 21px;
+  }
+
+  .header__menu {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 320px;
+    padding: 40px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    border-bottom: 1px solid #545454;
+  }
+
+  /* solo se aplica con el menú abierto, cuando el panel va justo antes del encabezado */
+  .header__menu + .header {
+    margin-top: 26px;
+  }
+}

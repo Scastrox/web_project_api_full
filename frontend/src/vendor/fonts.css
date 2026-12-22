@@ -1,0 +1,22 @@
+@font-face {
+  src: url(./fonts/Inter-Regular.woff2) format("woff2");
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+}
+
+/* misma familia "Inter" que la regular: el navegador elige este archivo
+cuando un elemento con font-family "Inter" pide font-weight: 500 */
+@font-face {
+  src: url(./fonts/Inter-Medium.woff2) format("woff2");
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500;
+}
+
+@font-face {
+  src: url(./fonts/Inter-Black.woff2) format("woff2");
+  font-family: "Inter-black";
+  font-style: normal;
+  font-weight: 900;
+}

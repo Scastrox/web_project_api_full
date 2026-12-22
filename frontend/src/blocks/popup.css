@@ -1,0 +1,345 @@
+.popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.popup_visible {
+  display: flex;
+}
+
+.popup__container {
+  position: relative;
+  width: 430px;
+  min-height: 330px;
+  background: #ffffff;
+  border-radius: 10px;
+}
+
+.popup__image {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.popup__form {
+  display: flex;
+  flex-direction: column;
+  width: 350px;
+  margin: auto;
+  justify-content: center;
+  align-items: stretch;
+}
+
+.popup__form-fieldset {
+  border: none;
+  padding: 0;
+  min-width: 0;
+  width: 100%;
+}
+
+.popup__form-title {
+  font-family: "Inter-black";
+  font-style: normal;
+  font-weight: 900;
+  font-size: 24px;
+  line-height: 29px;
+  color: #000000;
+  margin: 0;
+  margin-left: 36px;
+  margin-top: 34px;
+  margin-bottom: 44px;
+}
+
+.popup__form-field-input {
+  width: 100%;
+  height: 36px;
+  font-size: 14px;
+  line-height: 20px;
+  margin: 14px 0 0 0;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 1px solid#c4c4c4;
+  box-sizing: border-box;
+}
+
+.popup__form-field-input:first-of-type {
+  margin-top: 0;
+}
+
+.popup__form-field-input-type-error {
+  border-bottom: 1px solid #f00;
+}
+
+.popup__form-field-error {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: #f00;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.popup__form-field-input-error-visible {
+  color: #f00;
+}
+
+.popup__form-button {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  background: #000000;
+  border-radius: 2px;
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 22px;
+  text-align: center;
+  color: #ffffff;
+  height: 48px;
+  margin: 32px 0 36.51px 0;
+}
+
+.popup__form-save-button {
+}
+
+.popup__form-save-button:hover {
+  opacity: 0.8;
+  cursor: pointer;
+}
+
+.popup__form-button_disabled {
+  background-color: #fff;
+  color: #cccccc;
+  pointer-events: none;
+  border: 1px solid #cccccc;
+  margin: 32px 0 36px 0;
+}
+
+.popup__add-form {
+  display: flex;
+  flex-direction: column;
+  width: 350px;
+  margin: 0 auto;
+  justify-content: center;
+  align-items: stretch;
+}
+
+.popup__add-form-field-title {
+}
+
+.popup__add-form-field-image {
+}
+
+.popup__add-form-create-button {
+}
+
+.popup__add-form-create-button:hover {
+  opacity: 0.8;
+  cursor: pointer;
+}
+
+.popup__container_type_delete {
+  min-height: 181px;
+}
+
+.popup__container_type_avatar {
+  min-height: auto;
+}
+
+.popup__confirm-button {
+  display: block;
+  width: 358px;
+  margin: 0 auto 36px;
+  border: none;
+}
+
+.popup__confirm-button:hover {
+  opacity: 0.8;
+  cursor: pointer;
+}
+
+/* el InfoTooltip se ancla a la misma distancia del borde superior que en Figma en lugar de centrarse */
+.popup:has(.popup__tooltip) {
+  box-sizing: border-box;
+  justify-content: flex-start;
+  padding-top: 195px;
+}
+
+.popup__tooltip {
+  box-sizing: border-box;
+  width: 430px;
+  min-height: 330px;
+  padding: 60px 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #fff;
+  border-radius: 10px;
+}
+
+.popup__tooltip-icon {
+  display: block;
+}
+
+.popup__tooltip-text {
+  margin: 32px 0 0;
+  font-family: "Inter-black", sans-serif;
+  font-weight: 900;
+  font-size: 24px;
+  line-height: 29px;
+  text-align: center;
+  color: #000;
+}
+
+.popup__image-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+.popup__image-photo {
+  max-width: 75vw;
+  max-height: 75vh;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+}
+
+.popup__image-text-container {
+  margin: 0;
+  width: 400px;
+}
+
+.popup__image-text {
+  font-family: "Inter-Regular", sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #fff;
+  justify-self: left;
+  margin: 0;
+}
+
+.popup__close-button {
+  background-image: url("../images/close-icon.svg");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 33px 33px;
+  background-color: transparent;
+  border: none;
+  padding: 0;
+  width: 40px;
+  height: 40px;
+  position: absolute;
+  top: -45px;
+  right: -45px;
+  cursor: pointer;
+}
+
+.popup__close-button:hover {
+  opacity: 0.8;
+}
+
+@media screen and (max-width: 880px) {
+  .popup__container {
+    max-width: 282px;
+    justify-content: center;
+  }
+
+  .popup__form,
+  .popup__add-form {
+    width: 100%;
+    max-width: 238px;
+  }
+
+  .popup__form-title {
+    font-size: 18px;
+    margin: 25px 22px 66px;
+  }
+
+  .popup__form-save-button,
+  .popup__add-form-create-button {
+    height: 46px;
+  }
+
+  .popup__confirm-button {
+    width: 100%;
+    max-width: 238px;
+    height: 46px;
+  }
+
+  .popup__form-field-name,
+  .popup__add-form-field-title,
+  .popup__form-field-description,
+  .popup__add-form-field-image {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .popup__image-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .popup__image-photo {
+    max-width: 75vw;
+    max-height: 75vh;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  .popup__image-text-container {
+    max-width: 280px;
+  }
+
+  .popup__close-button {
+    background-image: url("../images/close-icon-mobile.svg");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 22px 22px;
+    width: 26px;
+    height: 26px;
+    top: -32px;
+    right: -5px;
+  }
+
+  .popup:has(.popup__tooltip) {
+    padding-top: 130px;
+  }
+
+  .popup__tooltip {
+    width: 280px;
+    min-height: 308px;
+    padding: 50px 18px 26px;
+  }
+
+  .popup__tooltip-text {
+    margin-top: 40px;
+    font-size: 20px;
+    line-height: 24px;
+  }
+
+  .popup__image:has(.popup__tooltip) .popup__close-button {
+    top: -55px;
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
