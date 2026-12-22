@@ -1,3 +1,4 @@
+const bcrypt = require('bcryptjs');
 const mongoose = require('mongoose');
 const validator = require('validator');
 const { urlRegex } = require('../utils/validators');
@@ -5,19 +6,19 @@ const { urlRegex } = require('../utils/validators');
 const userSchema = new mongoose.Schema({
   name: {
     type: String,
-    required: true,
+    default: 'Jacques Cousteau',
     minlength: 2,
     maxlength: 30,
   },
   about: {
     type: String,
-    required: true,
+    default: 'Explorador',
     minlength: 2,
     maxlength: 30,
   },
   avatar: {
     type: String,
-    required: true,
+    default: 'https://avatars.githubusercontent.com/u/143290491?v=4',
     validate: {
       validator: (url) => urlRegex.test(url),
       message: (props) => `${props.value} no es un enlace válido`,
@@ -38,5 +39,17 @@ const userSchema = new mongoose.Schema({
     required: true,
   },
 });
+
+// devuelve el usuario, o null si el correo o la contraseña no coinciden
+userSchema.statics.findUserByCredentials = function findUserByCredentials(email, password) {
+  return this.findOne({ email }).then((user) => {
+    if (!user || !user.password) {
+      return null;
+    }
+
+    return bcrypt.compare(password, user.password)
+      .then((matched) => (matched ? user : null));
+  });
+};
 
 module.exports = mongoose.model('user', userSchema);

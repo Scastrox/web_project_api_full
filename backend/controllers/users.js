@@ -1,5 +1,12 @@
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 const User = require('../models/user');
-const { CREATED, BAD_REQUEST, NOT_FOUND } = require('../utils/statusCodes');
+const {
+  CREATED, BAD_REQUEST, UNAUTHORIZED, NOT_FOUND,
+} = require('../utils/statusCodes');
+const { JWT_SECRET } = require('../utils/config');
+
+const SALT_ROUNDS = 10;
 
 const getUsers = (req, res, next) => {
   User.find({})
@@ -29,9 +36,18 @@ const getUserById = (req, res, next) => findUser(res, next, req.params.userId);
 const getCurrentUser = (req, res, next) => findUser(res, next, req.user._id);
 
 const createUser = (req, res, next) => {
-  const { name, about, avatar } = req.body;
+  const {
+    name, about, avatar, email, password,
+  } = req.body;
 
-  User.create({ name, about, avatar })
+  if (typeof password !== 'string' || password === '') {
+    return res.status(BAD_REQUEST).send({ message: 'Datos de usuario no válidos' });
+  }
+
+  return bcrypt.hash(password, SALT_ROUNDS)
+    .then((hash) => User.create({
+      name, about, avatar, email, password: hash,
+    }))
     .then((user) => res.status(CREATED).send(user))
     .catch((err) => {
       if (err.name === 'ValidationError') {
@@ -40,6 +56,27 @@ const createUser = (req, res, next) => {
 
       return next(err);
     });
+};
+
+const login = (req, res, next) => {
+  const { email, password } = req.body;
+
+  // exigir texto evita que alguien envíe un operador de MongoDB como { "$ne": null }
+  if (typeof email !== 'string' || typeof password !== 'string') {
+    return res.status(BAD_REQUEST).send({ message: 'Datos de usuario no válidos' });
+  }
+
+  return User.findUserByCredentials(email, password)
+    .then((user) => {
+      if (!user) {
+        return res.status(UNAUTHORIZED).send({ message: 'Correo o contraseña incorrectos' });
+      }
+
+      const token = jwt.sign({ _id: user._id }, JWT_SECRET, { expiresIn: '7d' });
+
+      return res.send({ token });
+    })
+    .catch(next);
 };
 
 const updateUser = (req, res, next, data) => {
@@ -82,6 +119,7 @@ module.exports = {
   getUserById,
   getCurrentUser,
   createUser,
+  login,
   updateProfile,
   updateAvatar,
 };
