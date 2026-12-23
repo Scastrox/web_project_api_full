@@ -48,7 +48,13 @@ const createUser = (req, res, next) => {
     .then((hash) => User.create({
       name, about, avatar, email, password: hash,
     }))
-    .then((user) => res.status(CREATED).send(user))
+    .then((user) => {
+      // select: false solo actúa en las búsquedas; create devuelve también el hash
+      const userData = user.toObject();
+      delete userData.password;
+
+      return res.status(CREATED).send(userData);
+    })
     .catch((err) => {
       if (err.name === 'ValidationError') {
         return res.status(BAD_REQUEST).send({ message: 'Datos de usuario no válidos' });
