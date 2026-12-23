@@ -6,7 +6,8 @@ const usersRouter = require('./routes/users');
 const cardsRouter = require('./routes/cards');
 const { createUser, login } = require('./controllers/users');
 const auth = require('./middlewares/auth');
-const { NOT_FOUND, INTERNAL_SERVER_ERROR } = require('./utils/statusCodes');
+const errorHandler = require('./middlewares/errorHandler');
+const NotFoundError = require('./errors/notFoundError');
 
 const { PORT = 3000 } = process.env;
 
@@ -44,21 +45,12 @@ app.use(auth);
 app.use('/users', usersRouter);
 app.use('/cards', cardsRouter);
 
-app.use((req, res) => {
-  res.status(NOT_FOUND).send({ message: 'Recurso solicitado no encontrado' });
+app.use((req, res, next) => {
+  next(new NotFoundError('Recurso solicitado no encontrado'));
 });
 
-// eslint-disable-next-line no-unused-vars
-app.use((err, req, res, next) => {
-  const { status = INTERNAL_SERVER_ERROR } = err;
-
-  if (status < INTERNAL_SERVER_ERROR) {
-    return res.status(status).send({ message: 'Solicitud no válida' });
-  }
-
-  console.error(err);
-  return res.status(INTERNAL_SERVER_ERROR).send({ message: 'Ha ocurrido un error en el servidor' });
-});
+// va al final para recibir los errores de todo lo anterior
+app.use(errorHandler);
 
 app.listen(PORT, () => {
   console.log(`El servidor está escuchando en el puerto ${PORT}`);
