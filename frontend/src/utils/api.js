@@ -1,3 +1,5 @@
+import { BASE_URL } from './constants.js';
+
 class Api {
   constructor({ baseUrl, headers }) {
     this._baseUrl = baseUrl;
@@ -11,61 +13,62 @@ class Api {
     return Promise.reject(`Error: ${res.status}`);
   }
 
-  _request(endpoint, options = {}) {
+  // el servidor identifica al usuario por el token, así que va en todas las solicitudes
+  _request(endpoint, token, options = {}) {
     return fetch(`${this._baseUrl}${endpoint}`, {
-      headers: this._headers,
+      headers: { ...this._headers, Authorization: `Bearer ${token}` },
       ...options,
     }).then((res) => this._checkResponse(res));
   }
 
-  getUserInfo() {
-    return this._request('/users/me');
+  getUserInfo(token) {
+    return this._request('/users/me', token);
   }
 
-  getInitialCards() {
-    return this._request('/cards');
+  getInitialCards(token) {
+    return this._request('/cards', token);
   }
 
-  getAppData() {
-    return Promise.all([this.getUserInfo(), this.getInitialCards()]);
+  getAppData(token) {
+    return Promise.all([this.getUserInfo(token), this.getInitialCards(token)]);
   }
 
-  updateUserInfo({ name, about }) {
-    return this._request('/users/me', {
+  updateUserInfo({ name, about }, token) {
+    return this._request('/users/me', token, {
       method: 'PATCH',
       body: JSON.stringify({ name, about }),
     });
   }
 
-  updateAvatar(avatar) {
-    return this._request('/users/me/avatar', {
+  updateAvatar(avatar, token) {
+    return this._request('/users/me/avatar', token, {
       method: 'PATCH',
       body: JSON.stringify({ avatar }),
     });
   }
 
-  addCard({ name, link }) {
-    return this._request('/cards', {
+  addCard({ name, link }, token) {
+    return this._request('/cards', token, {
       method: 'POST',
       body: JSON.stringify({ name, link }),
     });
   }
 
-  deleteCard(cardId) {
-    return this._request(`/cards/${cardId}`, {
+  deleteCard(cardId, token) {
+    return this._request(`/cards/${cardId}`, token, {
       method: 'DELETE',
     });
   }
 
-  changeLikeStatus(cardId, isLiked) {
-    return this._request(`/cards/${cardId}/likes`, {
+  changeLikeStatus(cardId, isLiked, token) {
+    return this._request(`/cards/${cardId}/likes`, token, {
       method: isLiked ? 'PUT' : 'DELETE',
     });
   }
 }
 
 const api = new Api({
-  baseUrl: 'https://api.around-scastro.on1a.com',
+  baseUrl: BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },

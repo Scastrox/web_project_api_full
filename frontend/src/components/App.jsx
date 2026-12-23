@@ -18,47 +18,47 @@ function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isInfoTooltipOpen, setIsInfoTooltipOpen] = useState(false);
   const [isTooltipSuccess, setIsTooltipSuccess] = useState(false);
-  const [userEmail, setUserEmail] = useState('');
+  const [token, setToken] = useState(() => localStorage.getItem('jwt'));
   // mientras se valida un token guardado no se dibujan las rutas, para que ProtectedRoute no expulse a un usuario con sesión
-  const [isCheckingToken, setIsCheckingToken] = useState(
-    () => localStorage.getItem('jwt') !== null
-  );
+  const [isCheckingToken, setIsCheckingToken] = useState(token !== null);
 
   const navigate = useNavigate();
 
+  // se ejecuta al abrir la página y cada vez que cambia el token: si es válido, carga los datos del usuario
   useEffect(() => {
-    api
-      .getAppData()
-      .then(([userData, initialCards]) => {
-        setCurrentUser(userData);
-        setCards(initialCards);
-      })
-      .catch((err) => {
-        console.error(err);
-      });
-  }, []);
-
-  // recupera la sesión de una visita anterior; si el token ya no es válido, se borra
-  useEffect(() => {
-    const token = localStorage.getItem('jwt');
     if (!token) {
       return;
     }
 
-    auth
-      .checkToken(token)
-      .then((res) => {
-        setUserEmail(res.data.email);
+    // si el token cambia antes de que llegue la respuesta, esa respuesta ya no se usa
+    let isCurrent = true;
+
+    api
+      .getAppData(token)
+      .then(([userData, initialCards]) => {
+        if (!isCurrent) {
+          return;
+        }
+        setCurrentUser(userData);
+        setCards(initialCards);
         setIsLoggedIn(true);
+        setIsCheckingToken(false);
       })
       .catch((err) => {
         console.error(err);
+        if (!isCurrent) {
+          return;
+        }
         localStorage.removeItem('jwt');
-      })
-      .finally(() => {
+        setToken(null);
+        setIsLoggedIn(false);
         setIsCheckingToken(false);
       });
-  }, []);
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [token]);
 
   function handleRegister(email, password) {
     auth
@@ -80,7 +80,7 @@ function App() {
       .then((data) => {
         if (data.token) {
           localStorage.setItem('jwt', data.token);
-          setUserEmail(email);
+          setToken(data.token);
           setIsLoggedIn(true);
           navigate('/');
         }
@@ -94,8 +94,12 @@ function App() {
 
   function handleSignOut() {
     localStorage.removeItem('jwt');
+    setToken(null);
     setIsLoggedIn(false);
-    setUserEmail('');
+    // sin esto, el siguiente usuario vería por un momento los datos del anterior
+    setCurrentUser({});
+    setCards([]);
+    handleClosePopup();
     navigate('/signin');
   }
 
@@ -117,7 +121,7 @@ function App() {
 
   function handleUpdateUser(data) {
     api
-      .updateUserInfo(data)
+      .updateUserInfo(data, token)
       .then((newData) => {
         setCurrentUser(newData);
         handleClosePopup();
@@ -129,7 +133,7 @@ function App() {
 
   function handleUpdateAvatar(data) {
     api
-      .updateAvatar(data.avatar)
+      .updateAvatar(data.avatar, token)
       .then((newData) => {
         setCurrentUser(newData);
         handleClosePopup();
@@ -141,7 +145,7 @@ function App() {
 
   function handleAddPlaceSubmit(data) {
     api
-      .addCard(data)
+      .addCard(data, token)
       .then((newCard) => {
         setCards((state) => [newCard, ...state]);
         handleClosePopup();
@@ -156,7 +160,7 @@ function App() {
     const isLiked = card.likes.includes(currentUser._id);
 
     api
-      .changeLikeStatus(card._id, !isLiked)
+      .changeLikeStatus(card._id, !isLiked, token)
       .then((newCard) => {
         setCards((state) =>
           state.map((currentCard) => (currentCard._id === card._id ? newCard : currentCard))
@@ -169,7 +173,7 @@ function App() {
 
   function handleCardDelete(card) {
     api
-      .deleteCard(card._id)
+      .deleteCard(card._id, token)
       .then(() => {
         setCards((state) => state.filter((currentCard) => currentCard._id !== card._id));
         handleClosePopup();
@@ -188,7 +192,7 @@ function App() {
       value={{ currentUser, handleUpdateUser, handleUpdateAvatar, handleAddPlaceSubmit }}
     >
       <div className="page">
-        <Header isLoggedIn={isLoggedIn} email={userEmail} onSignOut={handleSignOut} />
+        <Header isLoggedIn={isLoggedIn} email={currentUser.email} onSignOut={handleSignOut} />
         <Routes>
           <Route
             path="/"

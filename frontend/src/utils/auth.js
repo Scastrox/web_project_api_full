@@ -1,5 +1,4 @@
-// servidor de autenticación de TripleTen; las tarjetas y el perfil se piden a otra API en api.js
-const BASE_URL = 'https://se-register-api.en.tripleten-services.com/v1';
+import { BASE_URL } from './constants.js';
 
 function checkResponse(res) {
   if (res.ok) {
@@ -21,15 +20,5 @@ export function authorize(email, password) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password }),
-  }).then(checkResponse);
-}
-
-export function checkToken(token) {
-  return fetch(`${BASE_URL}/users/me`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
   }).then(checkResponse);
 }

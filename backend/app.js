@@ -12,7 +12,7 @@ const { PORT = 3000 } = process.env;
 
 // orígenes del frontend que pueden usar la API desde el navegador
 const allowedOrigins = [
-  'http://localhost:3000',
+  'http://localhost:3001',
   'https://around-scastro.on1a.com',
   'https://www.around-scastro.on1a.com',
 ];
