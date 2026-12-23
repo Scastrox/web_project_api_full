@@ -6,6 +6,7 @@ const usersRouter = require('./routes/users');
 const cardsRouter = require('./routes/cards');
 const { createUser, login } = require('./controllers/users');
 const auth = require('./middlewares/auth');
+const { validateSignup, validateSignin } = require('./middlewares/validation');
 const errorHandler = require('./middlewares/errorHandler');
 const NotFoundError = require('./errors/notFoundError');
 
@@ -36,8 +37,8 @@ app.use((req, res, next) => {
   next();
 });
 
-app.post('/signin', login);
-app.post('/signup', createUser);
+app.post('/signin', validateSignin, login);
+app.post('/signup', validateSignup, createUser);
 
 // todas las rutas que van después de esta línea requieren un token
 app.use(auth);
