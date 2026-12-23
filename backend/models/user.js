@@ -18,7 +18,7 @@ const userSchema = new mongoose.Schema({
   },
   avatar: {
     type: String,
-    default: 'https://avatars.githubusercontent.com/u/143290491?v=4',
+    default: 'https://practicum-content.s3.us-west-1.amazonaws.com/resources/moved_avatar_1604080799.jpg',
     validate: {
       validator: (url) => urlRegex.test(url),
       message: (props) => `${props.value} no es un enlace válido`,
