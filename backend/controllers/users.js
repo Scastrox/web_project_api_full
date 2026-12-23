@@ -40,11 +40,7 @@ const createUser = (req, res, next) => {
     name, about, avatar, email, password,
   } = req.body;
 
-  if (typeof password !== 'string' || password === '') {
-    return next(new BadRequestError('Datos de usuario no válidos'));
-  }
-
-  return bcrypt.hash(password, SALT_ROUNDS)
+  bcrypt.hash(password, SALT_ROUNDS)
     .then((hash) => User.create({
       name, about, avatar, email, password: hash,
     }))
@@ -71,12 +67,7 @@ const createUser = (req, res, next) => {
 const login = (req, res, next) => {
   const { email, password } = req.body;
 
-  // exigir texto evita que alguien envíe un operador de MongoDB como { "$ne": null }
-  if (typeof email !== 'string' || typeof password !== 'string') {
-    return next(new BadRequestError('Datos de usuario no válidos'));
-  }
-
-  return User.findUserByCredentials(email, password)
+  User.findUserByCredentials(email, password)
     .then((user) => {
       if (!user) {
         throw new UnauthorizedError('Correo o contraseña incorrectos');

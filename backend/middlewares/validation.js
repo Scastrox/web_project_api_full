@@ -26,4 +26,45 @@ const validateSignin = celebrate({
   }),
 });
 
-module.exports = { validateSignup, validateSignin };
+const validateProfile = celebrate({
+  body: Joi.object().keys({
+    name: Joi.string().min(2).max(30),
+    about: Joi.string().min(2).max(30),
+  }),
+});
+
+const validateAvatar = celebrate({
+  body: Joi.object().keys({
+    avatar: Joi.string().required().custom(validateURL),
+  }),
+});
+
+const validateCard = celebrate({
+  body: Joi.object().keys({
+    name: Joi.string().required().min(2).max(30),
+    link: Joi.string().required().custom(validateURL),
+  }),
+});
+
+// los identificadores de MongoDB tienen siempre 24 caracteres hexadecimales
+const validateUserId = celebrate({
+  params: Joi.object().keys({
+    userId: Joi.string().required().hex().length(24),
+  }),
+});
+
+const validateCardId = celebrate({
+  params: Joi.object().keys({
+    cardId: Joi.string().required().hex().length(24),
+  }),
+});
+
+module.exports = {
+  validateSignup,
+  validateSignin,
+  validateProfile,
+  validateAvatar,
+  validateCard,
+  validateUserId,
+  validateCardId,
+};
