@@ -44,6 +44,13 @@ app.use((req, res, next) => {
   next();
 });
 
+// TODO: eliminar después de pasar la revisión. Tumba el servidor para probar que PM2 lo recupera
+app.get('/crash-test', () => {
+  setTimeout(() => {
+    throw new Error('El servidor va a caer');
+  }, 0);
+});
+
 app.post('/signin', validateSignin, login);
 app.post('/signup', validateSignup, createUser);
 
