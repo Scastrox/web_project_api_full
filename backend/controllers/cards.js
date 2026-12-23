@@ -1,5 +1,7 @@
 const Card = require('../models/card');
-const { CREATED, BAD_REQUEST, NOT_FOUND } = require('../utils/statusCodes');
+const {
+  CREATED, BAD_REQUEST, FORBIDDEN, NOT_FOUND,
+} = require('../utils/statusCodes');
 
 const getCards = (req, res, next) => {
   // -1 ordena de la más reciente a la más antigua
@@ -24,9 +26,16 @@ const createCard = (req, res, next) => {
 };
 
 const deleteCard = (req, res, next) => {
-  Card.findByIdAndDelete(req.params.cardId)
+  Card.findById(req.params.cardId)
     .orFail()
-    .then((card) => res.send(card))
+    .then((card) => {
+      // owner es un ObjectId y el _id del token es texto; equals compara ambos
+      if (!card.owner.equals(req.user._id)) {
+        return res.status(FORBIDDEN).send({ message: 'No puedes borrar tarjetas de otros usuarios' });
+      }
+
+      return card.deleteOne().then(() => res.send(card));
+    })
     .catch((err) => {
       if (err.name === 'CastError') {
         return res.status(BAD_REQUEST).send({ message: 'ID de tarjeta no válido' });
