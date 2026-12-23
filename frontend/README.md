@@ -2,7 +2,7 @@
 
 Aplicación web de una sola página (SPA) construida con React, donde los usuarios comparten fotografías de lugares de Estados Unidos. Este proyecto amplía la versión anterior de **Around The U.S.** con **registro e inicio de sesión de usuarios**: toda la funcionalidad principal queda protegida y solo es accesible después de autenticarse.
 
-Proyecto del Sprint 18 del programa de Desarrollo Web de TripleTen.
+Es el frontend del proyecto final del programa de Desarrollo Web de TripleTen. Usa la [API propia](../backend/README.md) de este mismo repositorio.
 
 **Ver la aplicación:** https://around-scastro.on1a.com
 
@@ -42,12 +42,12 @@ La interfaz sigue el diseño de Figma del proyecto y se adapta desde pantallas m
 
 ### Flujo de autenticación
 
-La autenticación usa un **token JWT** que emite el servidor de TripleTen:
+La autenticación usa un **token JWT** que emite la API del proyecto y que dura 7 días:
 
 1. **Registro**: `Register` envía el correo y la contraseña a `App`, que llama a `auth.register()`. Según la respuesta, `App` abre el `InfoTooltip` de éxito o de error; tras un registro exitoso, al cerrar la ventana el usuario pasa a `/signin`.
-2. **Inicio de sesión**: `App` llama a `auth.authorize()`. Si el servidor devuelve un token, este se guarda en `localStorage` con la clave `jwt`, el estado `isLoggedIn` pasa a `true` y el usuario es redirigido a `/`.
-3. **Recuperar la sesión**: al montarse, `App` busca un token en `localStorage` y lo valida con `auth.checkToken()`, que lo envía en el encabezado `Authorization: Bearer <token>`. Si es válido, se restauran la sesión y el correo del usuario; si no, el token se elimina.
-4. **Esperar la validación**: mientras llega la respuesta del paso anterior (`isCheckingToken`), `App` no dibuja las rutas. Así se evita que `ProtectedRoute` expulse a `/signin` a un usuario que sí tiene una sesión válida.
+2. **Inicio de sesión**: `App` llama a `auth.authorize()`. Si el servidor devuelve un token, este se guarda en `localStorage` con la clave `jwt` y en el estado `token`, `isLoggedIn` pasa a `true` y el usuario es redirigido a `/`.
+3. **Cargar los datos**: cada vez que cambia el token, un `useEffect` pide el perfil y las tarjetas, y envía el token en el encabezado `Authorization: Bearer <token>`. Al volver a abrir la página se usa el token guardado: si es válido, se restaura la sesión; si no, se elimina.
+4. **Esperar la validación**: mientras llega la respuesta del token guardado (`isCheckingToken`), `App` no dibuja las rutas. Así se evita que `ProtectedRoute` expulse a `/signin` a un usuario que sí tiene una sesión válida.
 5. **Cierre de sesión**: `App` borra el token de `localStorage`, reinicia el estado y redirige a `/signin`.
 
 ### Rutas
@@ -65,12 +65,12 @@ La autenticación usa un **token JWT** que emite el servidor de TripleTen:
 
 ### Estado y peticiones
 
-- **`App` es el único componente que habla con las APIs.** `Login`, `Register` y las ventanas emergentes solo recogen los datos y llaman a los controladores que reciben (`onLogin`, `onRegister`, `handleUpdateUser`…).
-- Se usan **dos servidores distintos**: `utils/auth.js` se comunica con la API de autenticación (registro, inicio de sesión y validación del token), que es de TripleTen, y `utils/api.js` con la API de Around (tarjetas y perfil), un [backend propio](https://github.com/Scastrox/web_project_around_express) hecho con Express y MongoDB y publicado en `https://api.around-scastro.on1a.com`.
-- Como la API de Around todavía no recibe el token de la sesión, todas las cuentas comparten el mismo perfil.
-- La API de Around devuelve en `likes` los `_id` de los usuarios que dieron "me gusta" a cada tarjeta. La aplicación busca en esa lista el `_id` del usuario actual para saber si el corazón está activo.
+- **`App` es el único componente que habla con la API.** `Login`, `Register` y las ventanas emergentes solo recogen los datos y llaman a los controladores que reciben (`onLogin`, `onRegister`, `handleUpdateUser`…).
+- `utils/auth.js` se encarga del registro y el inicio de sesión, y `utils/api.js` del perfil y las tarjetas. Ambos usan la dirección de `utils/constants.js`: `http://localhost:3000` en desarrollo y `https://api.around-scastro.on1a.com` en la versión publicada.
+- Cada cuenta tiene su propio perfil, y el botón de eliminar solo aparece en las tarjetas propias.
+- La API devuelve en `likes` los `_id` de los usuarios que dieron "me gusta" a cada tarjeta. La aplicación busca en esa lista el `_id` del usuario actual para saber si el corazón está activo.
 - `CurrentUserContext` comparte el usuario actual y los controladores de los formularios con los componentes anidados, sin pasarlos por varios niveles de props.
-- Las tarjetas y los datos del perfil se cargan una sola vez, al montar `App`.
+- Las tarjetas y los datos del perfil se cargan al iniciar sesión o al recuperar una sesión guardada.
 
 ### Validación de formularios
 
@@ -87,7 +87,7 @@ Cada formulario llama al hook y obtiene su propio estado (`errors`, `isValid`, `
 - **Context API**: `CurrentUserContext`.
 - **React Router 7**: `Routes`, `Route`, `Navigate`, `useNavigate` y `useLocation`, más el componente `ProtectedRoute`.
 - **Autenticación con JWT** almacenado en `localStorage`.
-- **Fetch API y promesas** para las peticiones a las dos APIs.
+- **Fetch API y promesas** para las peticiones a la API.
 - **Validación nativa de formularios** (Constraint Validation API).
 - **CSS con metodología BEM**: un archivo por bloque en `src/blocks`, Flexbox, Grid, media queries para el diseño adaptable y fuentes Inter cargadas con `@font-face`.
 - **Vite**: servidor de desarrollo y empaquetado para producción.
@@ -101,7 +101,7 @@ src/
 ├── components/    # componentes de React (App, Header, Main, Login, Register, ProtectedRoute, InfoTooltip…)
 ├── contexts/      # CurrentUserContext
 ├── images/        # íconos y logotipo
-├── utils/         # api.js, auth.js y el hook useFormValidation.js
+├── utils/         # api.js, auth.js, constants.js y el hook useFormValidation.js
 ├── vendor/        # normalize.css y fuentes
 ├── index.css
 └── main.jsx       # punto de entrada
@@ -109,7 +109,7 @@ src/
 
 ## Cómo ejecutar el proyecto
 
-Requisitos: [Node.js](https://nodejs.org/) y npm.
+Requisitos: [Node.js](https://nodejs.org/), npm y la [API](../backend/README.md) en ejecución en `http://localhost:3000`.
 
 ```bash
 # instalar las dependencias
@@ -138,7 +138,7 @@ Este comando necesita una clave SSH con acceso al servidor.
 
 ## Repositorio
 
-[github.com/Scastrox/web_project_around_auth](https://github.com/Scastrox/web_project_around_auth)
+[github.com/Scastrox/web_project_api_full](https://github.com/Scastrox/web_project_api_full)
 
 ## Autor
 
