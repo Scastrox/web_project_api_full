@@ -1,7 +1,8 @@
 const Card = require('../models/card');
-const {
-  CREATED, BAD_REQUEST, FORBIDDEN, NOT_FOUND,
-} = require('../utils/statusCodes');
+const { CREATED } = require('../utils/statusCodes');
+const BadRequestError = require('../errors/badRequestError');
+const ForbiddenError = require('../errors/forbiddenError');
+const NotFoundError = require('../errors/notFoundError');
 
 const getCards = (req, res, next) => {
   // -1 ordena de la más reciente a la más antigua
@@ -18,7 +19,7 @@ const createCard = (req, res, next) => {
     .then((card) => res.status(CREATED).send(card))
     .catch((err) => {
       if (err.name === 'ValidationError') {
-        return res.status(BAD_REQUEST).send({ message: 'Datos de tarjeta no válidos' });
+        return next(new BadRequestError('Datos de tarjeta no válidos'));
       }
 
       return next(err);
@@ -27,22 +28,18 @@ const createCard = (req, res, next) => {
 
 const deleteCard = (req, res, next) => {
   Card.findById(req.params.cardId)
-    .orFail()
+    .orFail(() => new NotFoundError('ID de tarjeta no encontrado'))
     .then((card) => {
       // owner es un ObjectId y el _id del token es texto; equals compara ambos
       if (!card.owner.equals(req.user._id)) {
-        return res.status(FORBIDDEN).send({ message: 'No puedes borrar tarjetas de otros usuarios' });
+        throw new ForbiddenError('No puedes borrar tarjetas de otros usuarios');
       }
 
       return card.deleteOne().then(() => res.send(card));
     })
     .catch((err) => {
       if (err.name === 'CastError') {
-        return res.status(BAD_REQUEST).send({ message: 'ID de tarjeta no válido' });
-      }
-
-      if (err.name === 'DocumentNotFoundError') {
-        return res.status(NOT_FOUND).send({ message: 'ID de tarjeta no encontrado' });
+        return next(new BadRequestError('ID de tarjeta no válido'));
       }
 
       return next(err);
@@ -55,15 +52,11 @@ const updateLikes = (req, res, next, operator) => {
     { [operator]: { likes: req.user._id } },
     { new: true },
   )
-    .orFail()
+    .orFail(() => new NotFoundError('ID de tarjeta no encontrado'))
     .then((card) => res.send(card))
     .catch((err) => {
       if (err.name === 'CastError') {
-        return res.status(BAD_REQUEST).send({ message: 'ID de tarjeta no válido' });
-      }
-
-      if (err.name === 'DocumentNotFoundError') {
-        return res.status(NOT_FOUND).send({ message: 'ID de tarjeta no encontrado' });
+        return next(new BadRequestError('ID de tarjeta no válido'));
       }
 
       return next(err);

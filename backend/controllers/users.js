@@ -1,12 +1,16 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/user');
-const {
-  CREATED, BAD_REQUEST, UNAUTHORIZED, NOT_FOUND,
-} = require('../utils/statusCodes');
+const { CREATED } = require('../utils/statusCodes');
 const { JWT_SECRET } = require('../utils/config');
+const BadRequestError = require('../errors/badRequestError');
+const UnauthorizedError = require('../errors/unauthorizedError');
+const NotFoundError = require('../errors/notFoundError');
+const ConflictError = require('../errors/conflictError');
 
 const SALT_ROUNDS = 10;
+// código con el que MongoDB avisa de un valor repetido en un índice único
+const DUPLICATE_KEY_CODE = 11000;
 
 const getUsers = (req, res, next) => {
   User.find({})
@@ -16,15 +20,11 @@ const getUsers = (req, res, next) => {
 
 const findUser = (res, next, userId) => {
   User.findById(userId)
-    .orFail()
+    .orFail(() => new NotFoundError('ID de usuario no encontrado'))
     .then((user) => res.send(user))
     .catch((err) => {
       if (err.name === 'CastError') {
-        return res.status(BAD_REQUEST).send({ message: 'ID de usuario no válido' });
-      }
-
-      if (err.name === 'DocumentNotFoundError') {
-        return res.status(NOT_FOUND).send({ message: 'ID de usuario no encontrado' });
+        return next(new BadRequestError('ID de usuario no válido'));
       }
 
       return next(err);
@@ -41,7 +41,7 @@ const createUser = (req, res, next) => {
   } = req.body;
 
   if (typeof password !== 'string' || password === '') {
-    return res.status(BAD_REQUEST).send({ message: 'Datos de usuario no válidos' });
+    return next(new BadRequestError('Datos de usuario no válidos'));
   }
 
   return bcrypt.hash(password, SALT_ROUNDS)
@@ -57,7 +57,11 @@ const createUser = (req, res, next) => {
     })
     .catch((err) => {
       if (err.name === 'ValidationError') {
-        return res.status(BAD_REQUEST).send({ message: 'Datos de usuario no válidos' });
+        return next(new BadRequestError('Datos de usuario no válidos'));
+      }
+
+      if (err.code === DUPLICATE_KEY_CODE) {
+        return next(new ConflictError('El correo electrónico ya está registrado'));
       }
 
       return next(err);
@@ -69,13 +73,13 @@ const login = (req, res, next) => {
 
   // exigir texto evita que alguien envíe un operador de MongoDB como { "$ne": null }
   if (typeof email !== 'string' || typeof password !== 'string') {
-    return res.status(BAD_REQUEST).send({ message: 'Datos de usuario no válidos' });
+    return next(new BadRequestError('Datos de usuario no válidos'));
   }
 
   return User.findUserByCredentials(email, password)
     .then((user) => {
       if (!user) {
-        return res.status(UNAUTHORIZED).send({ message: 'Correo o contraseña incorrectos' });
+        throw new UnauthorizedError('Correo o contraseña incorrectos');
       }
 
       const token = jwt.sign({ _id: user._id }, JWT_SECRET, { expiresIn: '7d' });
@@ -89,19 +93,15 @@ const updateUser = (req, res, next, data) => {
   const providedValues = Object.values(data).filter((value) => value !== undefined);
 
   if (providedValues.length === 0) {
-    return res.status(BAD_REQUEST).send({ message: 'Datos de usuario no válidos' });
+    return next(new BadRequestError('Datos de usuario no válidos'));
   }
 
   return User.findByIdAndUpdate(req.user._id, data, { new: true, runValidators: true })
-    .orFail()
+    .orFail(() => new NotFoundError('ID de usuario no encontrado'))
     .then((user) => res.send(user))
     .catch((err) => {
       if (err.name === 'ValidationError' || err.name === 'CastError') {
-        return res.status(BAD_REQUEST).send({ message: 'Datos de usuario no válidos' });
-      }
-
-      if (err.name === 'DocumentNotFoundError') {
-        return res.status(NOT_FOUND).send({ message: 'ID de usuario no encontrado' });
+        return next(new BadRequestError('Datos de usuario no válidos'));
       }
 
       return next(err);
