@@ -7,6 +7,7 @@ const cardsRouter = require('./routes/cards');
 const { createUser, login } = require('./controllers/users');
 const auth = require('./middlewares/auth');
 const { validateSignup, validateSignin } = require('./middlewares/validation');
+const { requestLogger, errorLogger } = require('./middlewares/logger');
 const errorHandler = require('./middlewares/errorHandler');
 const NotFoundError = require('./errors/notFoundError');
 
@@ -26,7 +27,10 @@ mongoose
   .then(() => console.log('Conectado a MongoDB'))
   .catch((err) => console.error('Error al conectar con MongoDB:', err));
 
-// va antes que el resto para que también los errores lleven las cabeceras CORS
+// va primero para registrar todas las solicitudes, también las que terminan en error
+app.use(requestLogger);
+
+// va antes que las rutas para que también los errores lleven las cabeceras CORS
 app.use(cors({ origin: allowedOrigins }));
 
 app.use(express.json());
@@ -49,6 +53,9 @@ app.use('/cards', cardsRouter);
 app.use((req, res, next) => {
   next(new NotFoundError('Recurso solicitado no encontrado'));
 });
+
+// guarda el error y lo pasa a errorHandler, que envía la respuesta
+app.use(errorLogger);
 
 // va al final para recibir los errores de todo lo anterior
 app.use(errorHandler);
