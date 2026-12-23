@@ -47,8 +47,7 @@ userSchema.statics.findUserByCredentials = function findUserByCredentials(email,
       return null;
     }
 
-    return bcrypt.compare(password, user.password)
-      .then((matched) => (matched ? user : null));
+    return bcrypt.compare(password, user.password).then((matched) => (matched ? user : null));
   });
 };
 
