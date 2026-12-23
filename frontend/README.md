@@ -115,7 +115,7 @@ Requisitos: [Node.js](https://nodejs.org/) y npm.
 # instalar las dependencias
 npm install
 
-# iniciar el servidor de desarrollo en http://localhost:3000
+# iniciar el servidor de desarrollo en http://localhost:3001
 npm run dev
 
 # revisar el código con ESLint

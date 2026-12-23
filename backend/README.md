@@ -53,7 +53,7 @@ Para probarlo en local, crea un usuario con `POST /users` y sustituye en `app.js
 El servidor acepta peticiones del navegador desde los orígenes de la lista
 `allowedOrigins` de `app.js`:
 
-- `http://localhost:3000`, donde se ejecuta el frontend de React en desarrollo.
+- `http://localhost:3001`, donde se ejecuta el frontend de React en desarrollo.
 - `https://around-scastro.on1a.com` y `https://www.around-scastro.on1a.com`, donde está
   publicado.
 

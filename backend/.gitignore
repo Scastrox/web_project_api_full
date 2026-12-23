@@ -3,6 +3,9 @@ logs
 *.log
 npm-debug.log*
 
+# Variables de entorno con claves secretas
+.env
+
 # Directorio de dependencias
 node_modules
 

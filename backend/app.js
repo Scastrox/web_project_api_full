@@ -1,3 +1,6 @@
+// carga las variables del archivo .env; va primero porque otros archivos las usan
+require('dotenv').config({ quiet: true });
+
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
