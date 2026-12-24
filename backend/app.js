@@ -54,11 +54,9 @@ app.get('/crash-test', () => {
 app.post('/signin', validateSignin, login);
 app.post('/signup', validateSignup, createUser);
 
-// todas las rutas que van después de esta línea requieren un token
-app.use(auth);
-
-app.use('/users', usersRouter);
-app.use('/cards', cardsRouter);
+// auth protege solo estas rutas; así una dirección inexistente llega al 404 sin pedir token
+app.use('/users', auth, usersRouter);
+app.use('/cards', auth, cardsRouter);
 
 app.use((req, res, next) => {
   next(new NotFoundError('Recurso solicitado no encontrado'));

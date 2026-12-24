@@ -91,7 +91,9 @@ Cuando algo falla, el servidor devuelve un objeto con un único campo `message`.
 | ----------------------------------------------------------- | ------------- | ------------------------------------------------------------- |
 | Datos o identificadores no válidos                          | 400           | `Datos no válidos:` y los campos incorrectos                  |
 | Actualizar el perfil sin enviar ningún dato                 | 400           | `Datos de usuario no válidos`                                 |
-| Petición mal formada (JSON incorrecto, cuerpo grande, etc.) | 400, 413, 415 | `Solicitud no válida`                                         |
+| El cuerpo de la petición no es un JSON válido               | 400           | `El cuerpo de la solicitud no es un JSON válido`              |
+| El cuerpo de la petición es demasiado grande                | 413           | `El cuerpo de la solicitud es demasiado grande`               |
+| Otra petición mal formada                                   | 400, 415      | `La solicitud tiene un formato incorrecto`                    |
 | Correo o contraseña incorrectos                             | 401           | `Correo o contraseña incorrectos`                             |
 | Token falso o caducado                                      | 401           | `Token no válido o caducado`                                  |
 | Petición sin token                                          | 403           | `Se requiere autorización`                                    |
